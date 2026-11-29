@@ -92,7 +92,13 @@ def partner_items(soup: BeautifulSoup):
 def exclude_removed_partners(items):
     # Explicitly excluded from the official partner feed.
     # Keep this exclusion on every scheduled sync, including fallback data.
-    return [item for item in items if not any(name in (item.get("title", "") + " " + unquote(item.get("url", ""))) for name in ("하이카지노", "꿀벌", "옐로우벳", "옐러우벳"))]
+    def is_removed(item):
+        title = item.get("title", "").strip().lower()
+        url = unquote(item.get("url", ""))
+        if title == "ap" or re.search(r"/보증업체/ap-\d+", url, re.I):
+            return True
+        return any(name in (item.get("title", "") + " " + url) for name in ("하이카지노", "꿀벌", "옐로우벳", "옐러우벳"))
+    return [item for item in items if not is_removed(item)]
 
 
 def sync_partners(previous):
